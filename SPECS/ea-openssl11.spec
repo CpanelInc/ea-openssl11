@@ -10,7 +10,7 @@ Name:       ea-openssl11
 %global _path_version 1.1
 Version:    1.1.1w
 # Doing release_prefix this way for Release allows for OBS-proof versioning, See EA-4544 for more details
-%define release_prefix 10
+%define release_prefix 11
 Release: %{release_prefix}%{?dist}.cpanel
 License:    OpenSSL
 Group:      System Environment/Libraries
@@ -57,6 +57,10 @@ Patch34: openssl-1.1.1w-cve-2026-35189.patch
 Patch35: openssl-1.1.1w-cve-2026-54872.patch
 Patch36: openssl-1.1.1w-cve-2026-75806.patch
 Patch37: openssl-1.1.1w-cve-2026-77696.patch
+Patch38: openssl-1.1.1w-cve-2024-2511.patch
+Patch39: openssl-1.1.1w-cve-2026-107496.patch
+Patch40: openssl-1.1.1w-cve-2026-107493.patch
+Patch41: openssl-1.1.1w-cve-2026-84786.patch
 
 
 
@@ -128,6 +132,10 @@ git apply --no-index --binary %{PATCH30}
 %patch35 -p1
 %patch36 -p1
 %patch37 -p1
+%patch38 -p1
+%patch39 -p1
+%patch40 -p1
+%patch41 -p1
 
 %build
 # Force dependency resolution to pick /usr/bin/perl instead of /bin/perl
@@ -193,6 +201,13 @@ ln -s %{_prefix}/lib/libssl-ea.so.%{_path_version} $RPM_BUILD_ROOT/%{_prefix}/li
 %postun -p /sbin/ldconfig
 
 %changelog
+* Wed Dec 09 2026 Cory McIntire <cory.mcintire@webpros.com> - 1.1.1w-11
+- EA-13692: Patch ea-openssl11 for multiple CVEs:
+  CVE-2024-2511 (Unbounded session cache growth in TLSv1.3 - do not cache sessions already marked not_resumable and clear the flag on internally duplicated sessions)
+  CVE-2026-107496 (Infinite loop in EC key generation with a group order of 1 - reject the invalid effective order in ec_key_simple_generate_key())
+  CVE-2026-107493 (Double free in PEM_X509_INFO_read_bio() with a caller-supplied stack - on failure remove and free only the entries added by the call)
+  CVE-2026-84786 (NULL pointer dereference in the DANE "2 1 0" check - check the last untrusted certificate, or the leaf itself when a self-signed leaf was replaced by its trust store copy, against DANE-TA SPKI records)
+
 * Thu Oct 01 2026 Cory McIntire <cory.mcintire@webpros.com> - 1.1.1w-10
 - EA-13575: Patch ea-openssl11 for multiple CVEs:
   CVE-2026-84782 (DTLS retransmits handshake messages from a stale buffer offset - reset init_off before resending a buffered message and skip retransmission while a handshake write is still suspended)
